@@ -5,7 +5,7 @@ jobs:
         runs-on: ubuntu-latest
         strategy:
             matrix:
-                node-version: [22.x, 24.x, 26.x]
+                node-version: [24.x, 26.x]
         steps:
             - uses: actions/checkout@v7
             - name: Use Node.js ${{ matrix.node-version }}
@@ -24,3 +24,22 @@ jobs:
               uses: coverallsapp/github-action@v2
               with:
                   github-token: ${{ secrets.GITHUB_TOKEN }}
+    test-bun:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - name: Use Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 26.x
+                  cache: "npm"
+            - name: Use Bun
+              uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: latest
+            - run: npm ci
+            - run: npm run test-bun
+              env:
+                  GCP_TEST_PROJECT_ID: ${{ secrets.GCP_TEST_PROJECT_ID }}
+                  GCP_TEST_EMAIL: ${{ secrets.GCP_TEST_EMAIL }}
+                  GCP_TEST_KEY: ${{ secrets.GCP_TEST_KEY }}
